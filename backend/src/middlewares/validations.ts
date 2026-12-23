@@ -30,3 +30,37 @@ export const validateOrderBody = celebrate({
     ).min(1).required(),
   }),
 });
+
+export const validateUserRegister = celebrate({
+  [Segments.BODY]: Joi.object().keys({
+    name: Joi.string().min(2).max(30).optional(),
+    email: Joi.string().email().required(),
+    password: Joi.string().min(6).required(),
+  }),
+});
+
+export const validateUserLogin = celebrate({
+  [Segments.BODY]: Joi.object().keys({
+    email: Joi.string().email().required(),
+    password: Joi.string().required(),
+  }),
+});
+
+export const validateProductId = celebrate({
+  [Segments.PARAMS]: Joi.object().keys({
+    productId: Joi.string().hex().length(24).required(),
+  }),
+});
+
+export const validateProductUpdateBody = celebrate({
+  [Segments.BODY]: Joi.object().keys({
+    title: Joi.string().min(2).max(30).optional(),
+    image: Joi.object().keys({
+      fileName: Joi.string().required(),
+      originalName: Joi.string().required(),
+    }).optional(),
+    category: Joi.string().optional(),
+    description: Joi.string().allow('').optional(),
+    price: Joi.number().allow(null).optional(),
+  }),
+});

@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { faker } from '@faker-js/faker';
-import mongoose from 'mongoose';
 import Product from '../models/product';
 import BadRequestError from '../errors/bad-request-error';
 
@@ -10,39 +9,15 @@ const createOrder = async (
   next: NextFunction,
 ) => {
   try {
-    const {
-      payment,
-      email,
-      phone,
-      address,
-      total,
-      items,
-    } = req.body;
+    const { total, items } = req.body;
 
-    if (!payment || !['card', 'online'].includes(payment)) {
-      return next(new BadRequestError('Некорректный способ оплаты'));
-    }
-    if (!email || !phone || !address) {
-      return next(new BadRequestError('Не заполнены контактные данные или адрес'));
-    }
-    if (!Array.isArray(items) || items.length === 0) {
-      return next(new BadRequestError('Корзина пуста или передан некорректный список товаров'));
-    }
-    if (typeof total !== 'number') {
-      return next(new BadRequestError('Некорректная итоговая сумма'));
-    }
-
-    const hasInvalidId = items.some((id) => !mongoose.Types.ObjectId.isValid(id));
-    if (hasInvalidId) {
-      return next(new BadRequestError('Передан некорректный ID товара'));
-    }
-
+    // Поиск товаров в базе данных
     const products = await Product.find({ _id: { $in: items } });
 
     let calculatedTotal = 0;
     let validationError: string | null = null;
 
-    items.forEach((itemId) => {
+    items.forEach((itemId: string) => {
       if (validationError) return;
 
       const product = products.find((p) => p._id.toString() === itemId);

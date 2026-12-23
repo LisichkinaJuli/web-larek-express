@@ -1,4 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import fs from 'fs';
+import path from 'path';
 
 export interface IImage {
   fileName: string;
@@ -41,6 +43,19 @@ const productSchema = new Schema<IProduct>({
     type: Number,
     default: null,
   },
+});
+
+productSchema.post('findOneAndDelete', async (doc: IProduct | null) => {
+  if (doc && doc.image && doc.image.fileName) {
+    const filePath = path.join(__dirname, '..', 'public', doc.image.fileName);
+    try {
+      if (fs.existsSync(filePath)) {
+        await fs.promises.unlink(filePath);
+      }
+    } catch (err) {
+      // Игнорируем ошибку, если файл уже был удалён вручную
+    }
+  }
 });
 
 export default mongoose.model<IProduct>('product', productSchema);

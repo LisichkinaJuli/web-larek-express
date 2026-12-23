@@ -2,6 +2,7 @@ import path from 'path';
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { errors } from 'celebrate';
 import { PORT, DB_ADDRESS, ORIGIN_ALLOW } from './config';
 import routes from './routes';
@@ -15,6 +16,7 @@ app.use(cors({
   credentials: true,
 }));
 
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -34,15 +36,10 @@ app.use(errorLogger);
 app.use(errors());
 app.use(errorHandler);
 
-/* eslint-disable no-console */
 mongoose.connect(DB_ADDRESS)
   .then(() => {
-    console.log('Успешное подключение к MongoDB');
-    app.listen(PORT, () => {
-      console.log(`Сервер запущен на порту ${PORT}`);
-    });
+    app.listen(PORT);
   })
-  .catch((err) => {
-    console.error('Ошибка подключения к MongoDB:', err);
+  .catch(() => {
+    process.exit(1);
   });
-/* eslint-enable no-console */
